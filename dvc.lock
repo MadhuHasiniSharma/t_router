@@ -9,8 +9,8 @@ stages:
       size: 104564
     - path: src/preprocess.py
       hash: md5
-      md5: bdce87036fab3e2a539cb62da03fb9d6
-      size: 1370
+      md5: 4d1efadc019848646266f9c3be69dc5c
+      size: 1278
     outs:
     - path: data/processed/test.csv
       hash: md5
@@ -33,16 +33,8 @@ stages:
       size: 81944
     - path: src/train.py
       hash: md5
-      md5: fbf89ff6e3666799434fc3e1553acedd
-      size: 3180
-    params:
-      params.yaml:
-        train.max_depth:
-        train.max_features: 5000
-        train.n_estimators: 200
-        train.ngram_max: 2
-        train.ngram_min: 1
-        train.random_state: 42
+      md5: acc438114cec05b2b5d2005721f18aee
+      size: 2957
     outs:
     - path: models/ticket_router_model.pkl
       hash: md5

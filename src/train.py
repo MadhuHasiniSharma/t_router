@@ -10,13 +10,7 @@ from pathlib import Path
 from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import (
-    accuracy_score,
-    precision_score,
-    recall_score,
-    f1_score,
-    classification_report
-)
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score, classification_report
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,7 +29,6 @@ TRACKING_URI = os.getenv(
 mlflow.set_tracking_uri(TRACKING_URI)
 mlflow.set_experiment("ticket-router-fde")
 
-
 def main():
     train_df = pd.read_csv(TRAIN_FILE)
     test_df = pd.read_csv(TEST_FILE)
@@ -46,23 +39,17 @@ def main():
     config = params["train"]
 
     model = Pipeline([
-        (
-            "tfidf",
-            TfidfVectorizer(
-                max_features=config["max_features"],
-                ngram_range=(config["ngram_min"], config["ngram_max"]),
-                sublinear_tf=True
-            )
-        ),
-        (
-            "classifier",
-            RandomForestClassifier(
-                n_estimators=config["n_estimators"],
-                max_depth=config["max_depth"],
-                random_state=config["random_state"],
-                n_jobs=-1
-            )
-        )
+        ("tfidf", TfidfVectorizer(
+            max_features=config["max_features"],
+            ngram_range=(config["ngram_min"], config["ngram_max"]),
+            sublinear_tf=True
+        )),
+        ("classifier", RandomForestClassifier(
+            n_estimators=config["n_estimators"],
+            max_depth=config["max_depth"],
+            random_state=config["random_state"],
+            n_jobs=-1
+        ))
     ])
 
     with mlflow.start_run(run_name="tfidf-random-forest"):
@@ -75,29 +62,20 @@ def main():
 
         metrics = {
             "accuracy": accuracy_score(y_test, predictions),
-            "precision": precision_score(
-                y_test, predictions, average="weighted", zero_division=0
-            ),
-            "recall": recall_score(
-                y_test, predictions, average="weighted", zero_division=0
-            ),
-            "f1_score": f1_score(
-                y_test, predictions, average="weighted", zero_division=0
-            )
+            "precision": precision_score(y_test, predictions, average="weighted", zero_division=0),
+            "recall": recall_score(y_test, predictions, average="weighted", zero_division=0),
+            "f1_score": f1_score(y_test, predictions, average="weighted", zero_division=0)
         }
-
         mlflow.log_metrics(metrics)
 
         print("\nModel evaluation:")
         for name, value in metrics.items():
             print(f"{name}: {value}")
-
         print("\nClassification report:")
         print(classification_report(y_test, predictions))
 
         MODEL_DIR.mkdir(parents=True, exist_ok=True)
         model_path = MODEL_DIR / "ticket_router_model.pkl"
-
         joblib.dump(model, model_path)
 
         mlflow.log_artifact(str(model_path), artifact_path="model")
@@ -109,7 +87,6 @@ def main():
 
         print("\nModel saved:", model_path)
         print("MLflow tracking URI:", TRACKING_URI)
-
 
 if __name__ == "__main__":
     main()
